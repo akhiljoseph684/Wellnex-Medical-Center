@@ -1,3 +1,4 @@
+
 import {
   AfterViewInit,
   Component,
@@ -9,8 +10,19 @@ import {
   inject,
   signal
 } from '@angular/core';
+
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import {
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  NavigationEnd
+} from '@angular/router';
+
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { ApiService } from '../../services/api.service';
 import { SettingsService } from '../../services/settings.service';
 import { BusinessHoursService } from '../../services/business-hours.service';
@@ -24,22 +36,41 @@ import { AnalyticsService } from '../../services/analytics.service';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent implements AfterViewInit, OnDestroy {
+
+  // Services
   api = inject(ApiService);
   settingsService = inject(SettingsService);
   businessHours = inject(BusinessHoursService);
   analytics = inject(AnalyticsService);
+
+  private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
+  // Header reference
   @ViewChild('headerChrome') headerChrome?: ElementRef<HTMLElement>;
 
+  // Signals
   settings = this.settingsService.settings;
   businessStatus = this.businessHours.status;
   menuOpen = signal<boolean>(false);
 
+  // Resize observer
   private resizeObserver?: ResizeObserver;
 
   constructor() {
     this.settingsService.loadOnce();
+
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationEnd =>
+            event instanceof NavigationEnd
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.closeMenu();
+      });
   }
 
   ngAfterViewInit(): void {
@@ -50,8 +81,12 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
 
     const updateHeaderOffset = () => {
       const height = Math.ceil(chromeEl.getBoundingClientRect().height);
+
       if (height > 0) {
-        document.documentElement.style.setProperty('--header-height', `${height}px`);
+        document.documentElement.style.setProperty(
+          '--header-height',
+          `${height}px`
+        );
       }
     };
 
@@ -63,6 +98,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  // Close navigation when Escape is pressed
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.menuOpen()) {
@@ -70,10 +106,12 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  // Toggle mobile navigation
   toggleMenu(): void {
     this.menuOpen.update((v) => !v);
   }
 
+  // Close mobile navigation
   closeMenu(): void {
     this.menuOpen.set(false);
   }
