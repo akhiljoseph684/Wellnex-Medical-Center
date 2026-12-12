@@ -1,0 +1,137 @@
+<div class="contact-page">
+  <section class="page-hero">
+    <div class="container">
+      <span class="section-tagline">Connect Directly</span>
+      <h1>Contact &amp; Location Details</h1>
+      <p class="hero-desc">Reach our reception desk via direct phone call or WhatsApp, inspect weekly operating hours, or locate our center on Google Maps.</p>
+    </div>
+  </section>
+
+  <section class="section-py">
+    <div class="container">
+      <div class="contact-layout">
+        <!-- Left Column: Business Contact Cards + 7-Day Schedule -->
+        <div class="info-column">
+          <!-- Address Card -->
+          <article class="card info-card" *ngIf="settings()?.address">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="card-copy">
+              <h3>Medical Center Address</h3>
+              <p class="addr-text">{{ settings()?.address }}</p>
+              <a *ngIf="settings()?.googleMapsUrl" [href]="settings()!.googleMapsUrl" target="_blank" rel="noopener noreferrer" class="ext-link">
+                Open in Google Maps &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- Phone & Email Card -->
+          <article class="card info-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div class="card-copy">
+              <h3>Direct Phone &amp; WhatsApp Helpdesk</h3>
+              <div class="contact-links">
+                <a *ngIf="settings()?.phoneNumber" [href]="api.formatPhoneUrl(settings()?.phoneNumber || '')" (click)="analytics.trackPhoneClick('Contact Page')" class="phone-val">
+                  {{ settings()?.phoneNumber }}
+                </a>
+                <a *ngIf="settings()?.email" [href]="'mailto:' + settings()?.email" class="email-val">
+                  {{ settings()?.email }}
+                </a>
+              </div>
+              <a
+                *ngIf="settings()?.whatsappNumber"
+                [href]="api.formatWhatsAppUrl(settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like to enquire about your services.')"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="analytics.trackWhatsAppClick('Contact Page CTA')"
+                class="btn btn-whatsapp btn-sm"
+                style="margin-top: 0.75rem;"
+              >
+                Message on WhatsApp
+              </a>
+            </div>
+          </article>
+
+          <!-- 7-Day Operating Hours Card -->
+          <article class="card hours-panel">
+            <div class="hours-header">
+              <div>
+                <h3>Weekly Operating Hours</h3>
+                <div class="live-status-line" *ngIf="businessStatus().state !== 'UNKNOWN'">
+                  <span class="live-badge" [class.open]="businessStatus().isOpenNow">
+                    {{ businessStatus().statusText }}
+                  </span>
+                  <span *ngIf="businessStatus().nextOpenText" class="next-open-note">
+                    {{ businessStatus().nextOpenText }}
+                  </span>
+                </div>
+              </div>
+              <span class="tz-pill">Asia/Kolkata (IST)</span>
+            </div>
+            <div class="hours-table">
+              <div *ngFor="let row of hoursRows()" class="hours-row" [class.today]="row.isToday" [class.closed]="!row.isOpen">
+                <span class="day-label">
+                  {{ row.dayName }}
+                  <span *ngIf="row.isToday" class="today-tag">Today</span>
+                </span>
+                <span class="day-time">{{ row.hoursText }}</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Social Media Links (Only renders if at least one link is configured) -->
+          <article class="card social-card" *ngIf="hasSocialLinks()">
+            <h3>Connect on Social Media</h3>
+            <div class="social-pills">
+              <a *ngIf="settings()?.socialLinks?.facebook" [href]="settings()!.socialLinks.facebook" target="_blank" rel="noopener noreferrer" class="social-pill">Facebook &nearr;</a>
+              <a *ngIf="settings()?.socialLinks?.instagram || settings()?.instagramUrl" [href]="settings()?.socialLinks?.instagram || settings()?.instagramUrl" target="_blank" rel="noopener noreferrer" class="social-pill">Instagram &nearr;</a>
+              <a *ngIf="settings()?.socialLinks?.youtube" [href]="settings()!.socialLinks.youtube" target="_blank" rel="noopener noreferrer" class="social-pill">YouTube &nearr;</a>
+              <a *ngIf="settings()?.socialLinks?.linkedin" [href]="settings()!.socialLinks.linkedin" target="_blank" rel="noopener noreferrer" class="social-pill">LinkedIn &nearr;</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Responsive Map Container -->
+        <div class="map-column">
+          <div class="card map-card">
+            <div class="map-header">
+              <span>Google Maps Location</span>
+              <span class="map-sub">{{ settings()?.businessName || 'Wellnex Medical Center' }}</span>
+            </div>
+            <div class="map-frame-wrap" *ngIf="safeMapUrl(); else mapFallback">
+              <iframe
+                [src]="safeMapUrl()"
+                width="100%"
+                height="460"
+                style="border:0"
+                loading="lazy"
+                allowfullscreen
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Wellnex Medical Center Google Maps"
+              ></iframe>
+            </div>
+            <ng-template #mapFallback>
+              <div class="map-fallback">
+                <h4>Interactive Map Preview Not Configured</h4>
+                <p>Configure a Google Maps Embed URL in Admin Website Settings, or open the location directly in Google Maps.</p>
+                <a
+                  *ngIf="settings()?.googleMapsUrl"
+                  [href]="settings()!.googleMapsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="analytics.trackDirectionsClick()"
+                  class="btn btn-primary"
+                >
+                  Open in Google Maps &nearr;
+                </a>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

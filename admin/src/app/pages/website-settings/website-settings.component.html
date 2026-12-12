@@ -1,0 +1,263 @@
+<div class="settings-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Website Settings</h2>
+      <p class="page-subtitle">Manage business contact details, 7-day operating schedule (IST), About section, and social media links.</p>
+    </div>
+    <span *ngIf="hasUnsavedChanges()" class="badge badge-orange">Unsaved Changes</span>
+  </div>
+
+  <!-- Tabs Bar -->
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'business'" (click)="setTab('business')">
+      Business Info
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'hours'" (click)="setTab('hours')">
+      Operating Hours (7 Days)
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'about'" (click)="setTab('about')">
+      About Section
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'social'" (click)="setTab('social')">
+      Social Links
+    </button>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 360px;"></div>
+
+  <!-- A. Business Information -->
+  <section *ngIf="!loading() && activeTab() === 'business'" class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Business Information &amp; Brand Media</h3>
+        <p class="section-hint">Displayed across navigation, contact page, WhatsApp CTAs, and footer.</p>
+      </div>
+    </div>
+    <form [formGroup]="businessForm" (ngSubmit)="saveBusinessInfo()" class="panel-body settings-form">
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Business Name *</label>
+          <input type="text" formControlName="businessName" class="form-control" />
+          <span *ngIf="businessForm.get('businessName')?.invalid && businessForm.get('businessName')?.touched" class="form-error">
+            Business name is required.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tagline</label>
+          <input type="text" formControlName="tagline" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text" formControlName="phoneNumber" placeholder="+91 98765 43210" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">WhatsApp Number (Country Code + Digits)</label>
+          <input type="text" formControlName="whatsappNumber" placeholder="919876543210" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" formControlName="email" class="form-control" />
+          <span *ngIf="businessForm.get('email')?.invalid && businessForm.get('email')?.touched" class="form-error">
+            Enter a valid email address.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Business Timezone</label>
+          <input type="text" formControlName="timezone" class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Physical Address</label>
+        <textarea rows="3" formControlName="address" class="form-control"></textarea>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Google Maps Share Link</label>
+          <input type="url" formControlName="googleMapsUrl" placeholder="https://maps.google.com/?q=..." class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Google Maps Embed URL (iframe src)</label>
+          <input
+            type="text"
+            formControlName="googleMapsEmbedUrl"
+            (blur)="onEmbedInputBlur()"
+            placeholder="https://www.google.com/maps/embed?pb=..."
+            class="form-control"
+          />
+          <span style="font-size: 0.74rem; color: var(--text-muted);">
+            Google Maps &rarr; Share &rarr; Embed a map &rarr; Copy HTML &rarr; Paste iframe src URL here (or paste iframe tag to auto-extract).
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Instagram Profile URL</label>
+          <input type="url" formControlName="instagramUrl" placeholder="https://instagram.com/..." class="form-control" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <app-image-upload
+          label="Center Logo"
+          folder="wellnex/branding"
+          [value]="logoImage()"
+          (valueChange)="onLogoChanged($event)"
+        ></app-image-upload>
+
+        <app-image-upload
+          label="Homepage Hero Banner Image"
+          folder="wellnex/banners"
+          [value]="heroBannerImage()"
+          (valueChange)="onBannerChanged($event)"
+        ></app-image-upload>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="savingSection() === 'business'">
+          {{ savingSection() === 'business' ? 'Saving...' : 'Save Business Information' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- B. 7-Day Operating Hours -->
+  <section *ngIf="!loading() && activeTab() === 'hours'" class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Weekly Operating Hours (Asia/Kolkata)</h3>
+        <p class="section-hint">Configure individual opening and closing hours for each day of the week.</p>
+      </div>
+      <span class="badge badge-mint">Timezone: Asia/Kolkata (IST)</span>
+    </div>
+
+    <form [formGroup]="hoursForm" (ngSubmit)="saveOperatingHours()" class="panel-body settings-form">
+      <div class="hours-list">
+        <div *ngFor="let day of days" [formGroupName]="day" class="hours-row" [class.closed]="!hoursForm.get(day + '.isOpen')?.value">
+          <div class="day-col">
+            <span class="day-name">{{ day | titlecase }}</span>
+            <label class="toggle-switch">
+              <input type="checkbox" formControlName="isOpen" (change)="onDayOpenToggle(day)" />
+              <span class="toggle-lbl">{{ hoursForm.get(day + '.isOpen')?.value ? 'Open' : 'Closed' }}</span>
+            </label>
+          </div>
+
+          <div class="times-col">
+            <div class="time-field">
+              <label class="small-label">Start Time</label>
+              <input type="time" formControlName="startTime" class="form-control" />
+            </div>
+            <div class="time-field">
+              <label class="small-label">End Time</label>
+              <input type="time" formControlName="endTime" class="form-control" />
+            </div>
+          </div>
+
+          <div *ngIf="hoursForm.get(day)?.errors" class="row-error">
+            {{ hoursForm.get(day)?.errors?.['invalidRange'] || hoursForm.get(day)?.errors?.['missingTime'] }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="hoursForm.invalid || savingSection() === 'hours'">
+          {{ savingSection() === 'hours' ? 'Saving...' : 'Save Operating Hours' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- C. About Section -->
+  <section *ngIf="!loading() && activeTab() === 'about'" class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>About Wellnex Content &amp; Gallery</h3>
+        <p class="section-hint">Displayed on the public About Us page and homepage overview.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="aboutForm" (ngSubmit)="saveAboutSection()" class="panel-body settings-form">
+      <div class="form-group">
+        <label class="form-label">Introduction</label>
+        <textarea rows="3" formControlName="introduction" class="form-control"></textarea>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Vision</label>
+          <textarea rows="3" formControlName="vision" class="form-control"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mission</label>
+          <textarea rows="3" formControlName="mission" class="form-control"></textarea>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Healthcare Approach</label>
+        <textarea rows="3" formControlName="approach" class="form-control"></textarea>
+      </div>
+
+      <app-image-upload
+        label="About Section Photographs"
+        folder="wellnex/about"
+        [multiple]="true"
+        [values]="aboutImages()"
+        (valuesChange)="onAboutImagesChanged($event)"
+      ></app-image-upload>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="savingSection() === 'about'">
+          {{ savingSection() === 'about' ? 'Saving...' : 'Save About Content' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- D. Social Media Links -->
+  <section *ngIf="!loading() && activeTab() === 'social'" class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Social Media Links</h3>
+        <p class="section-hint">Configured links display automatically in the footer and contact page. Blank links remain hidden.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="socialForm" (ngSubmit)="saveSocialLinks()" class="panel-body settings-form">
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">Facebook URL</label>
+          <input type="url" formControlName="facebook" placeholder="https://facebook.com/..." class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Instagram URL</label>
+          <input type="url" formControlName="instagram" placeholder="https://instagram.com/..." class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">YouTube Channel URL</label>
+          <input type="url" formControlName="youtube" placeholder="https://youtube.com/..." class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">LinkedIn Page URL</label>
+          <input type="url" formControlName="linkedin" placeholder="https://linkedin.com/company/..." class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="savingSection() === 'social'">
+          {{ savingSection() === 'social' ? 'Saving...' : 'Save Social Links' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

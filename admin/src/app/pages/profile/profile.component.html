@@ -1,0 +1,52 @@
+<div class="profile-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Admin Account &amp; Security</h2>
+      <p class="page-subtitle">Manage your administrator identity and active HTTP-only session status.</p>
+    </div>
+    <a routerLink="/change-password" class="btn btn-primary btn-sm">Change Password</a>
+  </div>
+
+  <div class="profile-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Profile Details</h3>
+      </div>
+      <div class="panel-body">
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="stack-form">
+          <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input type="text" formControlName="name" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" formControlName="email" class="form-control" />
+          </div>
+          <div class="session-summary" *ngIf="auth.currentUser()">
+            <div><strong>Role:</strong> {{ auth.currentUser()?.role }}</div>
+            <div><strong>Active Sessions:</strong> {{ auth.currentUser()?.activeSessionsCount ?? 1 }}</div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="profileForm.invalid || savingProfile()">
+              {{ savingProfile() ? 'Saving...' : 'Update Name' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Password &amp; Session Security</h3>
+      </div>
+      <div class="panel-body stack-form">
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Your account is protected with bcrypt password hashing and 90-day rotating HTTP-only refresh sessions backed by MongoDB.
+        </p>
+        <div class="security-actions">
+          <a routerLink="/change-password" class="btn btn-outline">Open Change Password Page &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

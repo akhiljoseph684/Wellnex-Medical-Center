@@ -1,0 +1,113 @@
+<div class="doctor-detail-page">
+  <div class="breadcrumb-bar">
+    <div class="container">
+      <ul class="breadcrumbs">
+        <li><a routerLink="/">Home</a></li>
+        <li><span>/</span></li>
+        <li><a routerLink="/doctors">Our Doctors</a></li>
+        <li><span>/</span></li>
+        <li class="current">{{ doctor()?.name || 'Profile' }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container section-py">
+    <app-loading-state *ngIf="loading()" message="Loading doctor profile..."></app-loading-state>
+
+    <div *ngIf="!loading() && !doctor()" class="card not-found-card">
+      <h2>Doctor Not Found</h2>
+      <p>The requested profile is unavailable or unpublished.</p>
+      <a routerLink="/doctors" class="btn btn-primary">Browse All Doctors</a>
+    </div>
+
+    <div class="profile-layout" *ngIf="!loading() && doctor()">
+      <!-- Left Card -->
+      <aside class="profile-card card">
+        <div class="photo-wrap">
+          <img *ngIf="doctor()?.image?.url" [src]="getPhotoUrl(doctor()!.image!.url)" [alt]="doctor()!.name" />
+          <div *ngIf="!doctor()?.image?.url" class="photo-fallback">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+
+        <div class="card-inner">
+          <div class="badge-line">
+            <app-availability-badge [availability]="doctor()?.currentAvailability"></app-availability-badge>
+          </div>
+          <h1>{{ doctor()?.name }}</h1>
+          <p class="spec">{{ doctor()?.specialization }}</p>
+          <p class="qual">{{ doctor()?.qualifications }}</p>
+
+          <div class="meta-rows">
+            <div class="meta-row" *ngIf="doctor()?.experience">
+              <span>Experience</span>
+              <strong>{{ doctor()?.experience }}</strong>
+            </div>
+            <div class="meta-row" *ngIf="doctor()?.registrationNumber">
+              <span>Registration No</span>
+              <strong>{{ doctor()?.registrationNumber }}</strong>
+            </div>
+          </div>
+
+          <a
+            *ngIf="doctor()?.whatsappNumber || settings()?.whatsappNumber"
+            [href]="api.formatWhatsAppUrl(doctor()?.whatsappNumber || settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like to consult with ' + doctor()?.name + '.')"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="analytics.trackWhatsAppClick('Doctor Detail CTA', doctor()?.name)"
+            class="btn btn-whatsapp"
+            style="width: 100%;"
+          >
+            Enquire via WhatsApp
+          </a>
+        </div>
+      </aside>
+
+      <!-- Right Details Column -->
+      <div class="details-col">
+        <!-- Today's Availability & Weekly Table -->
+        <section class="detail-card card">
+          <h2>Weekly Consultation Schedule &amp; Availability</h2>
+          <p class="summary-line">{{ scheduleSummary() }}</p>
+
+          <div class="special-status-banner" *ngIf="doctor()?.currentAvailability?.isSpecialStatus">
+            <strong>Today's Status (Asia/Kolkata):</strong>
+            <span>{{ doctor()!.currentAvailability!.label }}</span>
+            <span *ngIf="doctor()?.currentAvailability?.startDate">
+              ({{ doctor()!.currentAvailability!.startDate }}
+              <ng-container *ngIf="doctor()?.currentAvailability?.endDate && doctor()?.currentAvailability?.endDate !== doctor()?.currentAvailability?.startDate">
+                to {{ doctor()!.currentAvailability!.endDate }}
+              </ng-container>)
+            </span>
+            <p *ngIf="doctor()?.currentAvailability?.note" class="status-note">{{ doctor()!.currentAvailability!.note }}</p>
+          </div>
+
+          <div class="week-table">
+            <div *ngFor="let row of scheduleRows()" class="week-row" [class.today]="row.isToday" [class.off]="!row.isAvailable">
+              <span class="day-lbl">{{ row.dayName }}</span>
+              <span class="time-lbl">{{ row.timeRange }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- About / Bio -->
+        <section class="detail-card card" *ngIf="doctor()?.description">
+          <h2>Clinical Profile</h2>
+          <p class="bio-text">{{ doctor()?.description }}</p>
+        </section>
+
+        <!-- Direct Contact Assistance -->
+        <section class="detail-card card guidance-card">
+          <h3>Consultation Coordination</h3>
+          <p>Reach our reception desk directly by phone or WhatsApp for consultation timings and token coordination.</p>
+          <div class="guidance-actions">
+            <a *ngIf="settings()?.phoneNumber" [href]="api.formatPhoneUrl(settings()?.phoneNumber || '')" class="btn btn-outline">
+              Call {{ settings()?.phoneNumber }}
+            </a>
+            <a routerLink="/doctors" class="btn btn-secondary">All Doctors</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,138 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Clinical Overview</h2>
+      <p class="page-subtitle">Real-time summary of Wellnex specialists, services, packages, and availability.</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/availability" class="btn btn-secondary btn-sm">Manage Availability</a>
+      <a routerLink="/doctors" class="btn btn-primary btn-sm">+ Add Doctor</a>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="loadingStats()">
+    <div *ngFor="let i of [1,2,3,4]" class="skeleton-box" style="height: 118px;"></div>
+  </div>
+
+  <div class="stats-grid" *ngIf="!loadingStats()">
+    <div class="panel stat-card">
+      <div class="stat-label">Consulting Doctors</div>
+      <div class="stat-value">{{ stats()?.doctors?.total || 0 }}</div>
+      <div class="stat-meta">
+        <span>{{ stats()?.doctors?.published || 0 }} Published</span>
+        <span class="dot-sep">&bull;</span>
+        <span class="warn-text">{{ stats()?.doctors?.onLeaveToday || 0 }} Special status today</span>
+      </div>
+    </div>
+
+    <div class="panel stat-card">
+      <div class="stat-label">Medical Services</div>
+      <div class="stat-value">{{ stats()?.services?.total || 0 }}</div>
+      <div class="stat-meta">{{ stats()?.services?.published || 0 }} Published on Homepage</div>
+    </div>
+
+    <div class="panel stat-card">
+      <div class="stat-label">Lab Health Packages</div>
+      <div class="stat-value">{{ stats()?.labPackages?.total || 0 }}</div>
+      <div class="stat-meta">{{ stats()?.labPackages?.published || 0 }} Active Packages</div>
+    </div>
+
+    <div class="panel stat-card">
+      <div class="stat-label">Instagram Reels</div>
+      <div class="stat-value">{{ stats()?.instagramReels?.total || 0 }}</div>
+      <div class="stat-meta">{{ stats()?.instagramReels?.published || 0 }} Published Reels</div>
+    </div>
+  </div>
+
+  <!-- Main Lower Grid -->
+  <div class="dash-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Scheduled Doctor Availability Overrides</h3>
+          <p class="panel-sub">Leave, half-day, and temporary unavailability entries (Asia/Kolkata)</p>
+        </div>
+        <a routerLink="/availability" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="panel-body">
+        <div *ngIf="loadingAvailability()" class="skeleton-box" style="height: 160px;"></div>
+
+        <div *ngIf="!loadingAvailability() && recentAvailability().length === 0" class="empty-state">
+          <h4>All Doctors on Regular Schedule</h4>
+          <p>No leave or half-day overrides are active right now.</p>
+        </div>
+
+        @if (!loadingAvailability() && recentAvailability().length > 0) {
+          @if (viewport.isDesktop()) {
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                    <th>Date Range</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of recentAvailability(); track item._id) {
+                    <tr>
+                      <td><strong>{{ getDoctorName(item.doctorId) }}</strong></td>
+                      <td><app-availability-badge [status]="item.status" [session]="item.session"></app-availability-badge></td>
+                      <td>{{ item.startDate }} &rarr; {{ item.endDate }}</td>
+                      <td>{{ item.note || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="mobile-card-list">
+              @for (item of recentAvailability(); track item._id) {
+                <div class="mobile-card">
+                  <div class="mc-top">
+                    <strong>{{ getDoctorName(item.doctorId) }}</strong>
+                    <app-availability-badge [status]="item.status" [session]="item.session"></app-availability-badge>
+                  </div>
+                  <div class="mc-dates">{{ item.startDate }} &rarr; {{ item.endDate }}</div>
+                  @if (item.note) {
+                    <div class="mc-note">{{ item.note }}</div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Quick Navigation</h3>
+      </div>
+      <div class="panel-body quick-links">
+        <a routerLink="/settings" [queryParams]="{ tab: 'hours' }" class="quick-link-row">
+          <span>Update 7-Day Operating Hours</span>
+          <span>&rarr;</span>
+        </a>
+        <a routerLink="/services" class="quick-link-row">
+          <span>Manage Homepage Services</span>
+          <span>&rarr;</span>
+        </a>
+        <a routerLink="/lab-packages" class="quick-link-row">
+          <span>Configure Package Offer Pricing</span>
+          <span>&rarr;</span>
+        </a>
+        <a routerLink="/settings" [queryParams]="{ tab: 'about' }" class="quick-link-row">
+          <span>Update About Content &amp; Photos</span>
+          <span>&rarr;</span>
+        </a>
+        <a routerLink="/settings" [queryParams]="{ tab: 'social' }" class="quick-link-row">
+          <span>Configure Social Links &amp; WhatsApp</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

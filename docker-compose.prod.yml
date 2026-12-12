@@ -1,0 +1,23 @@
+# Production override / reference for HTTPS with Let's Encrypt Certbot
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  server:
+    environment:
+      NODE_ENV: production
+      CLIENT_URL: https://www.wellnexmedicalcenter.in
+      ADMIN_URL: https://admin.wellnexmedicalcenter.in
+      API_URL: https://api.wellnexmedicalcenter.in
+      COOKIE_DOMAIN: .wellnexmedicalcenter.in
+      TZ: Asia/Kolkata
+
+  client:
+    build:
+      args:
+        API_URL: https://api.wellnexmedicalcenter.in/api
+        PUBLIC_URL: https://www.wellnexmedicalcenter.in
+        GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+
+  admin:
+    build:
+      args:
+        API_URL: https://api.wellnexmedicalcenter.in/api

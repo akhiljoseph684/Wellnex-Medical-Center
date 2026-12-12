@@ -1,0 +1,287 @@
+<div class="home-page">
+  <!-- 1. Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <span class="hero-badge">{{ settings()?.tagline || 'Trusted Healthcare in Your Community' }}</span>
+        <h1 class="hero-title">
+          Compassionate Clinical Care &amp; Reliable Diagnostics
+        </h1>
+        <p class="hero-subtitle">
+          {{ settings()?.about?.introduction || 'Wellnex Medical Center brings specialist outpatient consultations, automated diagnostic laboratory testing, and clinical pharmacist guidance under one roof.' }}
+        </p>
+
+        <div class="hero-actions">
+          <a
+            *ngIf="settings()?.whatsappNumber"
+            [href]="api.formatWhatsAppUrl(settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like to enquire about consultation availability.')"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="analytics.trackWhatsAppClick('Hero Primary CTA')"
+            class="btn btn-whatsapp"
+          >
+            Enquire via WhatsApp
+          </a>
+          <a
+            *ngIf="settings()?.phoneNumber"
+            [href]="api.formatPhoneUrl(settings()?.phoneNumber || '')"
+            (click)="analytics.trackPhoneClick('Hero Call CTA')"
+            class="btn btn-outline"
+          >
+            Call Medical Desk
+          </a>
+          <a routerLink="/doctors" class="btn btn-secondary">
+            View Doctors
+          </a>
+        </div>
+
+        <div class="hero-hours-chip" *ngIf="businessStatus().state !== 'UNKNOWN'">
+          <span class="pulse-dot" [class.closed]="!businessStatus().isOpenNow"></span>
+          <span>
+            <strong>{{ businessStatus().statusText }}</strong>
+            <ng-container *ngIf="businessStatus().todayHoursText !== 'Closed'">
+              &middot; {{ businessStatus().todayHoursText }} (IST)
+            </ng-container>
+            <ng-container *ngIf="businessStatus().nextOpenText">
+              &middot; {{ businessStatus().nextOpenText }}
+            </ng-container>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-banner-frame card" *ngIf="settings()?.heroBanner?.url">
+          <img [src]="getOptimizedImage(settings()!.heroBanner!.url, 900)" [alt]="settings()?.businessName" />
+        </div>
+
+        <div class="hero-highlight-stack" *ngIf="!settings()?.heroBanner?.url">
+          <div class="highlight-tile card">
+            <div class="tile-badge">OP Clinics</div>
+            <h3>Specialist Physicians</h3>
+            <p>Check live daily availability and weekly consultation schedules across departments.</p>
+            <a routerLink="/doctors" class="tile-link">Browse Specialists &rarr;</a>
+          </div>
+          <div class="highlight-tile card mint-tile">
+            <div class="tile-badge">Preventive Care</div>
+            <h3>Laboratory Health Packages</h3>
+            <p>Transparent checkup packages tailored for routine wellness, diabetes, and cardiac screening.</p>
+            <a routerLink="/lab-packages" class="tile-link">View Packages &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Our Services Section (Dynamic Paginated Services Module) -->
+  <section id="services-section" class="section-py services-section" *ngIf="services().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tagline">Comprehensive Care</span>
+        <h2>Our Clinical &amp; Support Services</h2>
+        <p class="section-subtitle">Integrated outpatient care, diagnostic facilities, and clinical pharmacy support designed around patient safety.</p>
+      </div>
+
+      <div class="services-grid">
+        <article class="card service-card" *ngFor="let svc of services()">
+          <div class="service-media" *ngIf="svc.image?.url">
+            <img [src]="getOptimizedImage(svc.image!.url, 500)" [alt]="svc.name" />
+          </div>
+          <div class="service-icon-wrap" *ngIf="!svc.image?.url">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path *ngIf="svc.icon === 'heart-pulse'" d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              <path *ngIf="svc.icon === 'pill'" d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+              <path *ngIf="svc.icon === 'flask'" d="M9 3h6v5l4.5 9a2 2 0 0 1-1.8 3H6.3a2 2 0 0 1-1.8-3L9 8V3z"/>
+              <path *ngIf="svc.icon !== 'heart-pulse' && svc.icon !== 'pill' && svc.icon !== 'flask'" d="M12 2v20M2 12h20"/>
+            </svg>
+          </div>
+          <div class="service-body">
+            <h3>{{ svc.name }}</h3>
+            <p>{{ svc.description }}</p>
+          </div>
+        </article>
+      </div>
+
+      <app-pagination
+        *ngIf="servicesPagination().totalPages > 1"
+        [pagination]="servicesPagination()"
+        itemLabel="services"
+        (pageChange)="onServicesPageChange($event)"
+      ></app-pagination>
+    </div>
+  </section>
+
+  <!-- 3. Featured Doctors Section -->
+  <section class="section-py doctors-section" *ngIf="doctors().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tagline">Medical Team</span>
+        <h2>Our Consulting Doctors</h2>
+        <p class="section-subtitle">View specialist credentials, weekly consultation schedules, and live daily availability.</p>
+      </div>
+
+      <div class="doctors-grid">
+        <article class="card doctor-card" *ngFor="let doc of doctors().slice(0, 4)">
+          <div class="doctor-photo-wrap">
+            <img *ngIf="doc.image?.url" [src]="getOptimizedImage(doc.image!.url, 500)" [alt]="doc.name" class="doctor-photo" />
+            <div *ngIf="!doc.image?.url" class="doctor-placeholder">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="badge-pos">
+              <app-availability-badge [availability]="doc.currentAvailability"></app-availability-badge>
+            </div>
+          </div>
+          <div class="doctor-info">
+            <h3>{{ doc.name }}</h3>
+            <div class="doc-spec">{{ doc.specialization }}</div>
+            <div class="doc-qual">{{ doc.qualifications }}</div>
+            <div class="doc-sched">{{ getScheduleLabel(doc.consultationSchedule) }}</div>
+            <div class="doctor-actions">
+              <a [routerLink]="['/doctors', doc.slug]" class="btn btn-secondary btn-sm" style="flex: 1;">
+                View Profile
+              </a>
+              <a
+                *ngIf="doc.whatsappNumber || settings()?.whatsappNumber"
+                [href]="api.formatWhatsAppUrl(doc.whatsappNumber || settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like to enquire about consulting ' + doc.name + '.')"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="analytics.trackWhatsAppClick('Home Doctor Card', doc.name)"
+                class="btn btn-whatsapp btn-sm"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="view-all-row">
+        <a routerLink="/doctors" class="btn btn-outline">View All Doctors &amp; Schedules &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Laboratory Packages Section -->
+  <section class="section-py packages-section" *ngIf="labPackages().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tagline">Preventive Screening</span>
+        <h2>Laboratory Health Packages</h2>
+        <p class="section-subtitle">Structured diagnostic profiles curated for preventive care and periodic monitoring.</p>
+      </div>
+
+      <div class="packages-grid">
+        <article class="card package-card" *ngFor="let pkg of labPackages().slice(0, 3)">
+          <div class="pkg-img-wrap" *ngIf="pkg.image?.url">
+            <img [src]="getOptimizedImage(pkg.image!.url, 600)" [alt]="pkg.name" />
+          </div>
+          <div class="pkg-body">
+            <div class="pkg-top-row">
+              <h3>{{ pkg.name }}</h3>
+              <span class="discount-pill" *ngIf="getDiscountPercent(pkg) > 0">
+                {{ getDiscountPercent(pkg) }}% OFF
+              </span>
+            </div>
+
+            <div class="price-hierarchy">
+              <span class="final-price">&#8377;{{ (pkg.offerPrice !== null && pkg.offerPrice !== undefined) ? pkg.offerPrice : pkg.price }}</span>
+              <span class="original-strike" *ngIf="pkg.offerPrice !== null && pkg.offerPrice !== undefined && pkg.offerPrice < pkg.price">
+                &#8377;{{ pkg.price }}
+              </span>
+            </div>
+
+            <p class="pkg-desc" *ngIf="pkg.description">{{ pkg.description }}</p>
+
+            <ul class="tests-preview" *ngIf="pkg.tests.length > 0">
+              <li *ngFor="let test of pkg.tests.slice(0, 5)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{{ test }}</span>
+              </li>
+              <li *ngIf="pkg.tests.length > 5" class="more-tests">+ {{ pkg.tests.length - 5 }} more included</li>
+            </ul>
+
+            <a
+              *ngIf="settings()?.whatsappNumber"
+              [href]="api.formatWhatsAppUrl(settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like to know more about the ' + pkg.name + '.')"
+              target="_blank"
+              rel="noopener noreferrer"
+              (click)="analytics.trackPackageView(pkg.name, getPackagePriceLabel(pkg))"
+              class="btn btn-whatsapp btn-sm"
+              style="width: 100%; margin-top: auto;"
+            >
+              Enquire on WhatsApp
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="view-all-row">
+        <a routerLink="/lab-packages" class="btn btn-outline">Explore All Health Packages &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Instagram Reels Section -->
+  <section #reelsSection class="section-py reels-section" *ngIf="reels().length > 0">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tagline">Community &amp; Education</span>
+        <h2>Wellnex on Instagram</h2>
+        <p class="section-subtitle">Health awareness updates and clinical guidance from our medical center.</p>
+      </div>
+
+      <div class="reels-grid">
+        @for (reel of reels(); track reel._id) {
+          <app-reel-card [reel]="reel"></app-reel-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Visit & Location Section -->
+  <section class="section-py contact-preview">
+    <div class="container">
+      <div class="card contact-banner">
+        <div class="banner-info">
+          <span class="section-tagline">Visit Our Center</span>
+          <h2>{{ settings()?.businessName || 'Wellnex Medical Center' }}</h2>
+          <p *ngIf="settings()?.address" class="addr-line">{{ settings()?.address }}</p>
+          <p *ngIf="businessStatus().state !== 'UNKNOWN'" class="hours-line">
+            {{ businessStatus().statusText }}
+            <ng-container *ngIf="businessStatus().todayHoursText !== 'Closed'">
+              &middot; {{ businessStatus().todayHoursText }} (IST)
+            </ng-container>
+          </p>
+          <div class="banner-actions">
+            <a
+              *ngIf="settings()?.whatsappNumber"
+              [href]="api.formatWhatsAppUrl(settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like directions and clinic details.')"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+            >
+              WhatsApp Helpdesk
+            </a>
+            <a routerLink="/contact" class="btn btn-outline">Full Hours &amp; Contact &rarr;</a>
+          </div>
+        </div>
+        <div class="banner-map" *ngIf="safeMapUrl()">
+          <iframe
+            title="Wellnex Medical Center Location"
+            [src]="safeMapUrl()"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <div class="banner-map fallback-map" *ngIf="!safeMapUrl()">
+          <div class="map-fallback-inner">
+            <p>Map embed URL is not yet configured in settings.</p>
+            <a *ngIf="settings()?.googleMapsUrl" [href]="settings()!.googleMapsUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              Open in Google Maps &nearr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

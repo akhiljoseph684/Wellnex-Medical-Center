@@ -1,0 +1,14 @@
+.confirm-message {
+  font-size: 0.95rem;
+  color: var(--text-body);
+  line-height: 1.6;
+}
+
+.btn-danger-solid {
+  background-color: #DC2626;
+  color: #FFFFFF;
+
+  &:hover:not(:disabled) {
+    background-color: #B91C1C;
+  }
+}

@@ -1,0 +1,177 @@
+.toolbar-panel {
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 210px;
+  max-width: 380px;
+}
+
+.status-select {
+  width: 155px;
+}
+
+.count-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pkg-id {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pkg-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.pkg-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.publish-btn {
+  border: none;
+  cursor: pointer;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  .offer {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 1.05rem;
+  }
+
+  .strike {
+    text-decoration: line-through;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+}
+
+.mobile-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 580px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.discount-preview {
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  background: var(--mint-soft);
+  color: var(--primary);
+  font-size: 0.84rem;
+}
+
+.tests-builder {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  background: #FAFDFB;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.add-test-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.test-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.test-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  background: var(--mint);
+  color: var(--dark-green);
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.remove-test-btn {
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.footer-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.modal-footer-inline {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}

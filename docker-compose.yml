@@ -1,0 +1,108 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: wellnex-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      TZ: Asia/Kolkata
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: wellnex-server
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    env_file:
+      - path: ./server/.env
+        required: false
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/wellnex_medical_center
+      NODE_ENV: ${NODE_ENV:-production}
+      TZ: Asia/Kolkata
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/api/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        API_URL: ${CLIENT_API_URL:-}
+        PUBLIC_URL: ${PUBLIC_URL:-}
+        GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+    container_name: wellnex-client
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: ${CLIENT_PORT:-4000}
+      TZ: Asia/Kolkata
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/ || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+      args:
+        API_URL: ${ADMIN_API_URL:-}
+    container_name: wellnex-admin
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "4201:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: wellnex-nginx
+    restart: unless-stopped
+    depends_on:
+      - client
+      - admin
+      - server
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - certbot_www:/var/www/certbot:ro
+      - certbot_certs:/etc/letsencrypt:ro
+
+volumes:
+  mongo_data:
+  certbot_www:
+  certbot_certs:

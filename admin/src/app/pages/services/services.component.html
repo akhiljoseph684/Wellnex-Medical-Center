@@ -1,0 +1,187 @@
+<div class="services-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Medical Services Management</h2>
+      <p class="page-subtitle">Configure services displayed on the homepage "Our Services" section (OP Consultation, Pharmacy, Lab, ECG, etc.).</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ Add Service</button>
+  </div>
+
+  <!-- Search & Status Toolbar -->
+  <div class="panel toolbar-panel">
+    <div class="toolbar-controls">
+      <input
+        type="text"
+        class="form-control search-field"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        placeholder="Search services by name or description..."
+      />
+      <select class="form-control status-select" [value]="publishFilter()" (change)="onPublishFilterChange($event)">
+        <option value="">All Statuses</option>
+        <option value="true">Published</option>
+        <option value="false">Unpublished</option>
+      </select>
+    </div>
+    <span class="count-label">{{ pagination().totalItems }} total services</span>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 240px;"></div>
+
+  <div *ngIf="!loading() && services().length === 0" class="empty-state">
+    <h4>No Services Found</h4>
+    <p>Try adjusting your filters or add a medical center service.</p>
+  </div>
+
+  @if (!loading() && services().length > 0) {
+    @if (viewport.isDesktop()) {
+      <div class="panel">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (svc of services(); track svc._id) {
+                <tr>
+                  <td>
+                    <div class="svc-identity">
+                      @if (svc.image?.url) {
+                        <img [src]="svc.image!.url" [alt]="svc.name" class="svc-thumb" />
+                      } @else {
+                        <div class="svc-icon-box">{{ svc.name.charAt(0) }}</div>
+                      }
+                      <strong>{{ svc.name }}</strong>
+                    </div>
+                  </td>
+                  <td class="desc-col">{{ svc.description }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="badge publish-toggle-btn"
+                      [ngClass]="svc.isPublished ? 'badge-green' : 'badge-grey'"
+                      (click)="togglePublish(svc)"
+                      title="Click to toggle publish status"
+                    >
+                      {{ svc.isPublished ? 'Published' : 'Unpublished' }}
+                    </button>
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(svc)">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm" (click)="confirmTarget.set(svc)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <div class="mobile-card-list">
+        @for (svc of services(); track svc._id) {
+          <div class="mobile-card">
+            <div class="svc-identity">
+              @if (svc.image?.url) {
+                <img [src]="svc.image!.url" [alt]="svc.name" class="svc-thumb" />
+              } @else {
+                <div class="svc-icon-box">{{ svc.name.charAt(0) }}</div>
+              }
+              <div>
+                <strong>{{ svc.name }}</strong>
+              </div>
+            </div>
+            <p class="mobile-desc">{{ svc.description }}</p>
+            <div class="mobile-actions-row">
+              <button
+                type="button"
+                class="badge publish-toggle-btn"
+                [ngClass]="svc.isPublished ? 'badge-green' : 'badge-grey'"
+                (click)="togglePublish(svc)"
+              >
+                {{ svc.isPublished ? 'Published' : 'Unpublished' }}
+              </button>
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(svc)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="confirmTarget.set(svc)">Delete</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-pagination
+      [pagination]="pagination()"
+      itemLabel="services"
+      (pageChange)="onPageChange($event)"
+    ></app-pagination>
+  }
+
+  <!-- Create/Edit Service Modal -->
+  <div *ngIf="modalOpen()" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>{{ editingId() ? 'Edit Service' : 'Add Service' }}</h3>
+        <button type="button" class="modal-close" (click)="modalOpen.set(false)">&times;</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" class="modal-body stack-form">
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Service Name *</label>
+            <input type="text" formControlName="name" placeholder="e.g. OP Consultation" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Display Icon Preset</label>
+            <select formControlName="icon" class="form-control">
+              <option *ngFor="let opt of iconOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Short Description *</label>
+          <textarea rows="3" formControlName="description" class="form-control"></textarea>
+        </div>
+
+        <app-image-upload
+          label="Service Image (Optional)"
+          folder="wellnex/services"
+          [value]="serviceImage()"
+          (valueChange)="serviceImage.set($event)"
+        ></app-image-upload>
+
+        <div class="footer-meta-row">
+          <label class="toggle-switch">
+            <input type="checkbox" formControlName="isPublished" />
+            <span>Publish on homepage</span>
+          </label>
+        </div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" (click)="modalOpen.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Saving...' : 'Save Service' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmTarget() !== null"
+    title="Delete Service"
+    [message]="'Delete service ' + (confirmTarget()?.name || '') + '?'"
+    confirmLabel="Delete Service"
+    [busy]="deleting()"
+    (confirmed)="executeDelete()"
+    (cancelled)="confirmTarget.set(null)"
+  ></app-confirm-dialog>
+</div>

@@ -1,0 +1,148 @@
+<div class="doctors-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Doctor Profiles &amp; Schedules</h2>
+      <p class="page-subtitle">Manage specialist doctors, credentials, Cloudinary photos, and 7-day consultation hours.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ Add Doctor</button>
+  </div>
+
+  <!-- Search & Status Toolbar -->
+  <div class="panel toolbar-panel">
+    <div class="toolbar-controls">
+      <input
+        type="text"
+        class="form-control search-field"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        placeholder="Search by doctor name, specialization, or qualification..."
+      />
+      <select class="form-control status-select" [value]="publishFilter()" (change)="onPublishFilterChange($event)">
+        <option value="">All Statuses</option>
+        <option value="true">Published</option>
+        <option value="false">Hidden</option>
+      </select>
+    </div>
+    <span class="count-label">{{ pagination().totalItems }} total doctors</span>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 240px;"></div>
+
+  <div *ngIf="!loading() && doctors().length === 0" class="empty-state">
+    <div class="empty-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <h4>No Doctors Found</h4>
+    <p>Try adjusting your search filter or add a consulting doctor.</p>
+  </div>
+
+  @if (!loading() && doctors().length > 0) {
+    @if (viewport.isDesktop()) {
+      <!-- Desktop Table -->
+      <div class="panel">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Doctor</th>
+                <th>Specialization</th>
+                <th>Qualifications</th>
+                <th>Weekly Schedule</th>
+                <th>Visibility</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of doctors(); track doc._id) {
+                <tr>
+                  <td>
+                    <div class="doc-identity">
+                      @if (doc.image?.url) {
+                        <img [src]="doc.image!.url" [alt]="doc.name" class="doc-avatar" />
+                      } @else {
+                        <div class="doc-avatar-fallback">{{ doc.name.charAt(0) }}</div>
+                      }
+                      <div>
+                        <strong>{{ doc.name }}</strong>
+                        @if (doc.registrationNumber) {
+                          <div class="reg-sub">Reg: {{ doc.registrationNumber }}</div>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ doc.specialization }}</td>
+                  <td>{{ doc.qualifications }}</td>
+                  <td class="sched-cell">{{ formatScheduleSummary(doc.consultationSchedule) }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="doc.isPublished ? 'badge-green' : 'badge-grey'">
+                      {{ doc.isPublished ? 'Published' : 'Hidden' }}
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(doc)">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete(doc)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <!-- Mobile Cards -->
+      <div class="mobile-card-list">
+        @for (doc of doctors(); track doc._id) {
+          <div class="mobile-card">
+            <div class="doc-identity">
+              @if (doc.image?.url) {
+                <img [src]="doc.image!.url" [alt]="doc.name" class="doc-avatar" />
+              } @else {
+                <div class="doc-avatar-fallback">{{ doc.name.charAt(0) }}</div>
+              }
+              <div>
+                <strong>{{ doc.name }}</strong>
+                <div class="spec-sub">{{ doc.specialization }}</div>
+                <div class="reg-sub">{{ doc.qualifications }}</div>
+              </div>
+            </div>
+            <div class="mobile-sched">{{ formatScheduleSummary(doc.consultationSchedule) }}</div>
+            <div class="mobile-actions-row">
+              <span class="badge" [ngClass]="doc.isPublished ? 'badge-green' : 'badge-grey'">
+                {{ doc.isPublished ? 'Published' : 'Hidden' }}
+              </span>
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(doc)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete(doc)">Delete</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-pagination
+      [pagination]="pagination()"
+      itemLabel="doctors"
+      (pageChange)="onPageChange($event)"
+    ></app-pagination>
+  }
+
+  <app-doctor-form
+    *ngIf="formOpen()"
+    [doctor]="editingDoctor()"
+    (saved)="onSaved()"
+    (cancelled)="formOpen.set(false)"
+  ></app-doctor-form>
+
+  <app-confirm-dialog
+    [open]="confirmTarget() !== null"
+    title="Delete Doctor Profile"
+    [message]="'Delete ' + (confirmTarget()?.name || 'this doctor') + ' and all associated availability records?'"
+    confirmLabel="Delete Doctor"
+    [busy]="deleting()"
+    (confirmed)="executeDelete()"
+    (cancelled)="confirmTarget.set(null)"
+  ></app-confirm-dialog>
+</div>

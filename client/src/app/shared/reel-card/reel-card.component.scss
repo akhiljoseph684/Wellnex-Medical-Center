@@ -1,0 +1,243 @@
+.reel-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.reel-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  max-height: 430px;
+  background: #0B1914;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  &.interactive {
+    cursor: pointer;
+  }
+}
+
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-overlay {
+  background: rgba(11, 25, 20, 0.35);
+  z-index: 4;
+}
+
+.reel-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #FFFFFF;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-overlay {
+  z-index: 6;
+  background: #10251D;
+  padding: 1.25rem;
+}
+
+.error-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.24;
+}
+
+.error-card {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+
+  p {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
+.retry-btn {
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--primary-light);
+  }
+}
+
+.play-center-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(7, 91, 64, 0.86);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  transition: opacity 0.22s ease, transform 0.2s ease, background 0.2s ease;
+
+  &.playing {
+    opacity: 0;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+}
+
+.reel-stage:hover .play-center-btn.playing {
+  opacity: 0.92;
+}
+
+.mute-btn {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(7, 91, 64, 0.92);
+    border-color: rgba(255, 255, 255, 0.65);
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+}
+
+.embed-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--secondary-light);
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+}
+
+.thumb-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--dark-green) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--secondary);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.reel-pill {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--dark-green);
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.reel-info {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+
+  h4 {
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--dark-green);
+  }
+
+  p {
+    font-size: 0.86rem;
+    color: var(--text-body);
+    line-height: 1.48;
+  }
+}
+
+.embed-audio-hint {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.76rem !important;
+  color: var(--primary) !important;
+  font-weight: 600;
+}

@@ -1,0 +1,25 @@
+<div class="floating-actions" *ngIf="settings()?.whatsappNumber || settings()?.phoneNumber">
+  <a
+    *ngIf="settings()?.phoneNumber"
+    [href]="api.formatPhoneUrl(settings()?.phoneNumber || '')"
+    (click)="analytics.trackPhoneClick('Floating Call Button')"
+    class="float-btn call-float"
+    aria-label="Call Medical Center"
+    title="Call Medical Desk"
+  >
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+  </a>
+
+  <a
+    *ngIf="settings()?.whatsappNumber"
+    [href]="api.formatWhatsAppUrl(settings()?.whatsappNumber || '', 'Hello Wellnex Medical Center, I would like assistance with your healthcare services.')"
+    target="_blank"
+    rel="noopener noreferrer"
+    (click)="analytics.trackWhatsAppClick('Floating WhatsApp Button')"
+    class="float-btn wa-float"
+    aria-label="Enquire on WhatsApp"
+    title="Chat on WhatsApp"
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.54 1.769.816 2.791.817h.003c3.18 0 5.767-2.587 5.768-5.766.001-3.181-2.585-5.768-5.768-5.768zm3.385 8.163c-.144.405-.837.774-1.17.824-.311.045-.694.074-2.185-.544-1.905-.791-3.131-2.73-3.226-2.856-.095-.126-.774-1.028-.774-1.961 0-.933.489-1.391.663-1.58.174-.189.38-.237.506-.237.127 0 .253.001.364.007.118.006.276-.045.432.329.162.387.554 1.349.601 1.445.048.096.079.208.016.334-.064.126-.096.205-.19.316-.095.111-.199.248-.285.333-.095.095-.194.198-.083.388.111.19.493.813 1.059 1.318.73.65 1.345.852 1.536.947.19.095.301.079.412-.048.111-.127.475-.554.602-.744.127-.19.253-.158.427-.095.174.063 1.108.522 1.298.617.19.095.317.142.364.222.047.079.047.459-.097.864z"/></svg>
+  </a>
+</div>

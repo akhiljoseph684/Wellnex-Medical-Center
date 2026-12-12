@@ -1,0 +1,168 @@
+<div class="availability-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Doctor Availability Overrides</h2>
+      <p class="page-subtitle">Set temporary leave, half-day sessions, or unavailability in Asia/Kolkata (IST) without modifying weekly schedules.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ Add Availability Override</button>
+  </div>
+
+  <div class="info-banner">
+    <strong>How it works:</strong> Outside active override date ranges, doctors automatically follow their configured weekly consultation schedule. Overlapping records for the same doctor are prevented automatically.
+  </div>
+
+  <div class="panel toolbar-panel">
+    <select class="form-control filter-select" (change)="filterByDoctor($event)">
+      <option value="">All Doctors</option>
+      <option *ngFor="let doc of doctors()" [value]="doc._id">{{ doc.name }}</option>
+    </select>
+    <span class="count-label">{{ filteredRecords().length }} record(s)</span>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 220px;"></div>
+
+  <div *ngIf="!loading() && filteredRecords().length === 0" class="empty-state">
+    <h4>No Special Overrides Found</h4>
+    <p>All consulting doctors are following their regular weekly schedules.</p>
+  </div>
+
+  @if (!loading() && filteredRecords().length > 0) {
+    @if (viewport.isDesktop()) {
+      <div class="panel">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Doctor</th>
+                <th>Status</th>
+                <th>Dates (IST)</th>
+                <th>Note</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rec of filteredRecords(); track rec._id) {
+                <tr>
+                  <td><strong>{{ getDoctorName(rec.doctorId) }}</strong></td>
+                  <td><app-availability-badge [status]="rec.status" [session]="rec.session"></app-availability-badge></td>
+                  <td>{{ rec.startDate }} &rarr; {{ rec.endDate }}</td>
+                  <td>{{ rec.note || '—' }}</td>
+                  <td style="text-align: right;">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(rec)">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete(rec)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <div class="mobile-card-list">
+        @for (rec of filteredRecords(); track rec._id) {
+          <div class="mobile-card">
+            <div class="mc-top">
+              <strong>{{ getDoctorName(rec.doctorId) }}</strong>
+              <app-availability-badge [status]="rec.status" [session]="rec.session"></app-availability-badge>
+            </div>
+            <div class="mc-dates">{{ rec.startDate }} &rarr; {{ rec.endDate }}</div>
+            @if (rec.note) {
+              <div class="mc-note">{{ rec.note }}</div>
+            }
+            <div class="row-actions" style="justify-content: flex-end;">
+              <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(rec)">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete(rec)">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Create/Edit Modal -->
+  <div *ngIf="modalOpen()" class="modal-backdrop">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>{{ editingId() ? 'Edit Availability Override' : 'Add Availability Override' }}</h3>
+        <button type="button" class="modal-close" (click)="modalOpen.set(false)">&times;</button>
+      </div>
+
+      <form [formGroup]="availabilityForm" (ngSubmit)="save()" class="modal-body stack-form">
+        <div class="form-group">
+          <label class="form-label">Doctor *</label>
+          <select formControlName="doctorId" class="form-control">
+            <option value="">Select Doctor</option>
+            <option *ngFor="let doc of doctors()" [value]="doc._id">{{ doc.name }} ({{ doc.specialization }})</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status *</label>
+          <select formControlName="status" class="form-control">
+            <option value="AVAILABLE">Available (Special Confirmation)</option>
+            <option value="ON_LEAVE">On Leave</option>
+            <option value="HALF_DAY">Half Day</option>
+            <option value="UNAVAILABLE">Unavailable</option>
+          </select>
+        </div>
+
+        <ng-container *ngIf="availabilityForm.get('status')?.value === 'HALF_DAY'">
+          <div class="form-group">
+            <label class="form-label">Half-Day Session</label>
+            <select formControlName="session" class="form-control">
+              <option value="MORNING">Morning</option>
+              <option value="AFTERNOON">Afternoon</option>
+              <option value="CUSTOM">Custom Timing</option>
+            </select>
+          </div>
+
+          <div class="two-col" *ngIf="availabilityForm.get('session')?.value === 'CUSTOM'">
+            <div class="form-group">
+              <label class="form-label">Start Time</label>
+              <input type="time" formControlName="startTime" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Time</label>
+              <input type="time" formControlName="endTime" class="form-control" />
+            </div>
+          </div>
+        </ng-container>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input type="date" formControlName="startDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input type="date" formControlName="endDate" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Public Notice / Note</label>
+          <input type="text" formControlName="note" placeholder="Optional reason displayed to patients" class="form-control" />
+        </div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" (click)="modalOpen.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="availabilityForm.invalid || saving()">
+            {{ saving() ? 'Saving...' : 'Save Override' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmTarget() !== null"
+    title="Delete Availability Record"
+    message="Delete this override? The doctor will immediately revert to their regular weekly consultation schedule."
+    confirmLabel="Delete Record"
+    [busy]="deleting()"
+    (confirmed)="executeDelete()"
+    (cancelled)="confirmTarget.set(null)"
+  ></app-confirm-dialog>
+</div>

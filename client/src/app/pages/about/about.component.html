@@ -1,0 +1,67 @@
+<div class="about-page">
+  <section class="page-hero">
+    <div class="container">
+      <span class="section-tagline">About {{ settings()?.businessName || 'Wellnex' }}</span>
+      <h1>Clinical Excellence &amp; Compassionate Care</h1>
+      <p class="hero-desc">Dedicated to ethical medical consultations, reliable diagnostic screening, and patient-focused support.</p>
+    </div>
+  </section>
+
+  <section class="section-py">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-copy">
+          <span class="section-tagline">Our Story &amp; Approach</span>
+          <h2>Healthcare Designed Around Patients</h2>
+          <p class="lead-text" *ngIf="settings()?.about?.introduction">
+            {{ settings()?.about?.introduction }}
+          </p>
+          <p class="body-text" *ngIf="settings()?.about?.approach">
+            {{ settings()?.about?.approach }}
+          </p>
+          <p class="body-text" *ngIf="!settings()?.about?.introduction && !settings()?.about?.approach">
+            Wellnex Medical Center brings specialist medical consultations, preventive laboratory packages, and clinical pharmacy support together with transparent communication.
+          </p>
+          <div class="cta-row">
+            <a routerLink="/doctors" class="btn btn-primary">Meet Our Doctors</a>
+            <a routerLink="/contact" class="btn btn-outline">Contact &amp; Hours</a>
+          </div>
+        </div>
+
+        <div class="about-gallery" *ngIf="settings()?.about?.images?.length">
+          <div class="gallery-grid">
+            <div *ngFor="let img of settings()!.about.images" class="gallery-frame card">
+              <img [src]="getOptimizedImage(img.url)" alt="Wellnex Medical Center facility" />
+            </div>
+          </div>
+        </div>
+
+        <div class="standards-card card" *ngIf="!settings()?.about?.images?.length">
+          <div class="std-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Patient Safety &amp; Clinical Integrity</h3>
+          <p>Structured outpatient care, automated diagnostic verification, and dedicated clinical pharmacist oversight.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-py vm-section" *ngIf="settings()?.about?.vision || settings()?.about?.mission">
+    <div class="container">
+      <div class="vm-grid">
+        <article class="vm-card card" *ngIf="settings()?.about?.vision">
+          <span class="section-tagline">Vision</span>
+          <h3>Our Vision</h3>
+          <p>{{ settings()?.about?.vision }}</p>
+        </article>
+
+        <article class="vm-card card" *ngIf="settings()?.about?.mission">
+          <span class="section-tagline">Mission</span>
+          <h3>Our Mission</h3>
+          <p>{{ settings()?.about?.mission }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>

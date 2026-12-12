@@ -1,0 +1,245 @@
+<div class="packages-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Laboratory Health Packages</h2>
+      <p class="page-subtitle">Manage preventive checkup packages, original &amp; offer pricing, test points, and Cloudinary imagery.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ Add Package</button>
+  </div>
+
+  <!-- Search & Status Toolbar -->
+  <div class="panel toolbar-panel">
+    <div class="toolbar-controls">
+      <input
+        type="text"
+        class="form-control search-field"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        placeholder="Search lab packages by name or description..."
+      />
+      <select class="form-control status-select" [value]="publishFilter()" (change)="onPublishFilterChange($event)">
+        <option value="">All Statuses</option>
+        <option value="true">Published</option>
+        <option value="false">Draft</option>
+      </select>
+    </div>
+    <span class="count-label">{{ pagination().totalItems }} total packages</span>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 240px;"></div>
+
+  <div *ngIf="!loading() && packages().length === 0" class="empty-state">
+    <h4>No Health Packages Found</h4>
+    <p>Try adjusting your search filters or create a laboratory checkup package.</p>
+  </div>
+
+  @if (!loading() && packages().length > 0) {
+    @if (viewport.isDesktop()) {
+      <div class="panel">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Original Price</th>
+                <th>Offer Price</th>
+                <th>Discount</th>
+                <th>Tests</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pkg of packages(); track pkg._id) {
+                <tr>
+                  <td>
+                    <div class="pkg-id">
+                      @if (pkg.image?.url) {
+                        <img [src]="pkg.image!.url" [alt]="pkg.name" class="pkg-thumb" />
+                      }
+                      <div>
+                        <strong>{{ pkg.name }}</strong>
+                        <div class="pkg-sub">{{ pkg.tests.length }} tests included</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>&#8377;{{ pkg.price }}</td>
+                  <td>
+                    @if (pkg.offerPrice !== null && pkg.offerPrice !== undefined) {
+                      <strong>&#8377;{{ pkg.offerPrice }}</strong>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td>
+                    @if (computeDiscount(pkg.price, pkg.offerPrice) > 0) {
+                      <span class="badge badge-mint">{{ computeDiscount(pkg.price, pkg.offerPrice) }}% OFF</span>
+                    } @else {
+                      <span class="muted">None</span>
+                    }
+                  </td>
+                  <td>{{ pkg.tests.length }} test(s)</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="badge publish-btn"
+                      [ngClass]="pkg.isPublished ? 'badge-green' : 'badge-grey'"
+                      (click)="togglePublish(pkg)"
+                    >
+                      {{ pkg.isPublished ? 'Published' : 'Draft' }}
+                    </button>
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(pkg)">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm" (click)="confirmTarget.set(pkg)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <div class="mobile-card-list">
+        @for (pkg of packages(); track pkg._id) {
+          <div class="mobile-card">
+            <div class="pkg-id">
+              @if (pkg.image?.url) {
+                <img [src]="pkg.image!.url" [alt]="pkg.name" class="pkg-thumb" />
+              }
+              <div>
+                <strong>{{ pkg.name }}</strong>
+                <div class="pkg-sub">{{ pkg.tests.length }} tests included</div>
+              </div>
+            </div>
+            <div class="price-row">
+              @if (pkg.offerPrice !== null && pkg.offerPrice !== undefined) {
+                <span class="offer">&#8377;{{ pkg.offerPrice }}</span>
+              }
+              <span [class.strike]="pkg.offerPrice !== null && pkg.offerPrice !== undefined">&#8377;{{ pkg.price }}</span>
+              @if (computeDiscount(pkg.price, pkg.offerPrice) > 0) {
+                <span class="badge badge-mint">{{ computeDiscount(pkg.price, pkg.offerPrice) }}% OFF</span>
+              }
+            </div>
+            <div class="mobile-actions-row">
+              <button
+                type="button"
+                class="badge publish-btn"
+                [ngClass]="pkg.isPublished ? 'badge-green' : 'badge-grey'"
+                (click)="togglePublish(pkg)"
+              >
+                {{ pkg.isPublished ? 'Published' : 'Draft' }}
+              </button>
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(pkg)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="confirmTarget.set(pkg)">Delete</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-pagination
+      [pagination]="pagination()"
+      itemLabel="packages"
+      (pageChange)="onPageChange($event)"
+    ></app-pagination>
+  }
+
+  <!-- Package Modal -->
+  <div *ngIf="modalOpen()" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>{{ editingId() ? 'Edit Health Package' : 'Add Health Package' }}</h3>
+        <button type="button" class="modal-close" (click)="modalOpen.set(false)">&times;</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" class="modal-body stack-form">
+        <div class="form-group">
+          <label class="form-label">Package Name *</label>
+          <input type="text" formControlName="name" placeholder="e.g. Mini Health Package" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea rows="2" formControlName="description" class="form-control"></textarea>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Original Price (&#8377;) *</label>
+            <input type="number" min="0" formControlName="price" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Offer Price (&#8377;) (Optional)</label>
+            <input type="number" min="0" formControlName="offerPrice" class="form-control" placeholder="Leave empty if no discount" />
+          </div>
+        </div>
+
+        <div *ngIf="form.errors?.['offerExceedsPrice']" class="form-error">
+          Offer price cannot exceed the original price.
+        </div>
+
+        <div *ngIf="computeDiscount(form.value.price, form.value.offerPrice) > 0" class="discount-preview">
+          Calculated Discount Badge: <strong>{{ computeDiscount(form.value.price, form.value.offerPrice) }}% OFF</strong>
+        </div>
+
+        <!-- Included Tests Points Builder -->
+        <div class="tests-builder">
+          <label class="form-label">Included Tests / Parameters * (at least 1 required)</label>
+          <div class="add-test-row">
+            <input
+              type="text"
+              [(ngModel)]="newTestInput"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown.enter)="$event.preventDefault(); addTestPoint()"
+              placeholder="e.g. Fasting Blood Sugar"
+              class="form-control"
+            />
+            <button type="button" class="btn btn-secondary" (click)="addTestPoint()">Add Test</button>
+          </div>
+
+          <div class="test-chips" *ngIf="testsList().length > 0">
+            <div *ngFor="let t of testsList(); let i = index" class="test-chip">
+              <span>{{ t }}</span>
+              <button type="button" class="remove-test-btn" (click)="removeTestPoint(i)" aria-label="Remove test">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <app-image-upload
+          label="Package Cover Image (Optional)"
+          folder="wellnex/packages"
+          [value]="packageImage()"
+          (valueChange)="packageImage.set($event)"
+        ></app-image-upload>
+
+        <div class="footer-meta-row">
+          <label class="toggle-switch">
+            <input type="checkbox" formControlName="isPublished" />
+            <span>Publish package</span>
+          </label>
+        </div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" (click)="modalOpen.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || testsList().length === 0 || saving()">
+            {{ saving() ? 'Saving...' : 'Save Package' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmTarget() !== null"
+    title="Delete Package"
+    [message]="'Delete ' + (confirmTarget()?.name || 'this package') + '?'"
+    confirmLabel="Delete Package"
+    [busy]="deleting()"
+    (confirmed)="executeDelete()"
+    (cancelled)="confirmTarget.set(null)"
+  ></app-confirm-dialog>
+</div>

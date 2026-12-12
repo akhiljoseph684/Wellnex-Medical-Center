@@ -1,0 +1,23 @@
+<div class="modal-backdrop" *ngIf="open">
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>{{ title }}</h3>
+      <button type="button" class="modal-close" (click)="cancelled.emit()" [disabled]="busy">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-message">{{ message }}</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" (click)="cancelled.emit()" [disabled]="busy">Cancel</button>
+      <button
+        type="button"
+        class="btn"
+        [ngClass]="danger ? 'btn-danger-solid' : 'btn-primary'"
+        (click)="confirmed.emit()"
+        [disabled]="busy"
+      >
+        {{ busy ? 'Processing...' : confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>

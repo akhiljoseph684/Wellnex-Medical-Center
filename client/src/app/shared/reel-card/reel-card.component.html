@@ -1,0 +1,143 @@
+<article class="card reel-card">
+  <div
+    class="reel-stage"
+    [class.interactive]="!!reel.videoUrl?.url && !hasLoadError()"
+    (click)="reel.videoUrl?.url && togglePlayback()"
+  >
+    <!-- 1. Direct / Cloudinary Hosted Video Player -->
+    @if (reel.videoUrl?.url) {
+      <video
+        #reelVideo
+        [src]="reel.videoUrl!.url"
+        [poster]="coverImageUrl"
+        [muted]="isMuted()"
+        preload="metadata"
+        loop
+        playsinline
+        class="reel-video"
+        (loadstart)="onLoadStart()"
+        (loadeddata)="onMediaReady()"
+        (canplay)="onMediaReady()"
+        (waiting)="onWaiting()"
+        (playing)="onMediaReady()"
+        (play)="onPlay()"
+        (pause)="onPause()"
+        (volumechange)="onVolumeChange()"
+        (error)="onVideoError()"
+      ></video>
+
+      @if (isLoadingMedia() && !hasLoadError()) {
+        <div class="stage-overlay loading-overlay" aria-live="polite">
+          <span class="reel-spinner"></span>
+        </div>
+      }
+
+      @if (hasLoadError()) {
+        <div class="stage-overlay error-overlay">
+          @if (coverImageUrl) {
+            <img [src]="coverImageUrl" [alt]="reel.title || 'Health Video Thumbnail'" class="error-bg-img" />
+          }
+          <div class="error-card">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <p>Unable to load video stream right now.</p>
+            <button type="button" class="retry-btn" (click)="retryVideoLoad($event)">Retry</button>
+          </div>
+        </div>
+      }
+
+      @if (!isLoadingMedia() && !hasLoadError()) {
+        <button
+          type="button"
+          class="play-center-btn"
+          [class.playing]="isCurrentlyPlaying()"
+          (click)="$event.stopPropagation(); togglePlayback()"
+          [attr.aria-label]="isCurrentlyPlaying() ? 'Pause video' : 'Play video'"
+        >
+          @if (isCurrentlyPlaying()) {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          } @else {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          }
+        </button>
+      }
+
+      @if (!hasLoadError()) {
+        <button
+          type="button"
+          class="mute-btn"
+          (click)="toggleMute($event)"
+          [attr.aria-pressed]="!isMuted()"
+          [attr.aria-label]="isMuted() ? 'Unmute video' : 'Mute video'"
+          [title]="isMuted() ? 'Unmute video' : 'Mute video'"
+        >
+          @if (isMuted()) {
+            <svg data-icon="volume-x" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          } @else {
+            <svg data-icon="volume-2" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          }
+        </button>
+      }
+    } @else if (embedSrc) {
+      <!-- 2. Official Instagram Cross-Origin Embed -->
+      <div class="embed-wrap">
+        @if (isLoadingMedia()) {
+          <div class="stage-overlay loading-overlay">
+            <span class="reel-spinner"></span>
+          </div>
+        }
+        <iframe
+          [src]="embedSrc"
+          [title]="reel.title || 'Instagram Reel'"
+          frameborder="0"
+          scrolling="no"
+          allowtransparency="true"
+          loading="lazy"
+          (load)="onEmbedLoaded()"
+        ></iframe>
+      </div>
+    } @else {
+      <!-- 3. Thumbnail / Demo Placeholder -->
+      <div class="thumb-fallback">
+        @if (coverImageUrl) {
+          <img [src]="coverImageUrl" [alt]="reel.title || 'Instagram Reel'" />
+        } @else {
+          <div class="brand-fallback-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </div>
+        }
+        <span class="reel-pill">Health Update</span>
+      </div>
+    }
+  </div>
+
+  <div class="reel-info">
+    <h4>{{ reel.title || 'Health Awareness Video' }}</h4>
+    @if (reel.caption) {
+      <p>{{ reel.caption }}</p>
+    }
+    @if (!reel.videoUrl?.url && embedSrc) {
+      <p class="embed-audio-hint">Use Instagram player audio button to toggle sound.</p>
+    }
+  </div>
+</article>

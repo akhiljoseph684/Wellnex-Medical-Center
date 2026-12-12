@@ -1,0 +1,109 @@
+<div class="reels-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Instagram Reels Management</h2>
+      <p class="page-subtitle">Add official Instagram reel URLs, upload cover thumbnails, and control publication.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ Add Reel URL</button>
+  </div>
+
+  <div *ngIf="loading()" class="skeleton-box" style="height: 220px;"></div>
+
+  <div *ngIf="!loading() && reels().length === 0" class="empty-state">
+    <h4>No Instagram Reels Configured</h4>
+    <p>Add an official Instagram Reel URL (e.g. https://www.instagram.com/reel/.../) to display on the homepage.</p>
+  </div>
+
+  <div *ngIf="!loading() && reels().length > 0" class="reels-grid">
+    <div *ngFor="let reel of reels()" class="panel reel-card">
+      <div class="reel-cover" *ngIf="reel.thumbnail">
+        <img [src]="reel.thumbnail" [alt]="reel.title || 'Reel cover'" />
+      </div>
+      <div class="reel-body">
+        <div class="reel-top">
+          <button
+            type="button"
+            class="badge publish-btn"
+            [ngClass]="reel.isPublished ? 'badge-green' : 'badge-grey'"
+            (click)="togglePublish(reel)"
+          >
+            {{ reel.isPublished ? 'Published' : 'Unpublished' }}
+          </button>
+        </div>
+        <h4>{{ reel.title || 'Instagram Reel' }}</h4>
+        <p *ngIf="reel.caption" class="reel-caption">{{ reel.caption }}</p>
+        <a [href]="reel.instagramUrl" target="_blank" rel="noopener noreferrer" class="reel-url">
+          {{ reel.instagramUrl }}
+        </a>
+        <div class="reel-actions">
+          <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(reel)">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="confirmTarget.set(reel)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="modalOpen()" class="modal-backdrop">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>{{ editingId() ? 'Edit Instagram Reel' : 'Add Instagram Reel' }}</h3>
+        <button type="button" class="modal-close" (click)="modalOpen.set(false)">&times;</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" class="modal-body stack-form">
+        <div class="form-group">
+          <label class="form-label">Instagram Reel / Post URL *</label>
+          <input type="url" formControlName="instagramUrl" placeholder="https://www.instagram.com/reel/xyz123/" class="form-control" />
+          <span *ngIf="form.get('instagramUrl')?.invalid && form.get('instagramUrl')?.touched" class="form-error">
+            Enter a valid Instagram reel or post URL.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Reel Title</label>
+          <input type="text" formControlName="title" placeholder="Health Tip Video" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Short Caption</label>
+          <textarea rows="2" formControlName="caption" class="form-control"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Authorized MP4 Video URL (Optional for direct muted/unmuted player)</label>
+          <input type="url" formControlName="videoStreamUrl" placeholder="https://res.cloudinary.com/.../video.mp4" class="form-control" />
+        </div>
+
+        <app-image-upload
+          label="Custom Thumbnail Image (Optional)"
+          folder="wellnex/reels"
+          [value]="thumbImage()"
+          (valueChange)="thumbImage.set($event)"
+        ></app-image-upload>
+
+        <div class="footer-meta-row">
+          <label class="toggle-switch">
+            <input type="checkbox" formControlName="isPublished" />
+            <span>Publish on homepage</span>
+          </label>
+        </div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" (click)="modalOpen.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Saving...' : 'Save Reel' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmTarget() !== null"
+    title="Delete Instagram Reel"
+    message="Remove this Instagram reel from Wellnex?"
+    confirmLabel="Delete Reel"
+    [busy]="deleting()"
+    (confirmed)="executeDelete()"
+    (cancelled)="confirmTarget.set(null)"
+  ></app-confirm-dialog>
+</div>
